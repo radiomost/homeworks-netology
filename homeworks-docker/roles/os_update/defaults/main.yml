@@ -1,0 +1,3 @@
+---
+# defaults file for os_update
+update_cache: yes

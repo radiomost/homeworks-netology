@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: shvirtd_db
+    restart: always
+    env_file:
+      - .env
+    networks:
+      shvirtd-example-python_backend:
+        ipv4_address: 172.20.0.10
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  app:
+    # Вариант 1: собирать локально
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    # Вариант 2: использовать образ из Yandex Cloud Registry
+    # image: cr.yandex/crpsde41a8n7nlc3/shvirtd-example-python-app:latest
+    env_file:
+      - .env
+    container_name: shvirtd_app
+    ports:
+      - "5000:5000"
+    networks:
+      shvirtd-example-python_backend:
+        ipv4_address: 172.20.0.5
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  shvirtd-example-python_backend:
+    external: true
+
+volumes:
+  db_data:

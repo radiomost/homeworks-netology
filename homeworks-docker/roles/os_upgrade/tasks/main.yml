@@ -1,0 +1,8 @@
+---
+# tasks file for os_upgrade
+- name: Upgrade all packages
+  apt:
+    upgrade: "{{ upgrade }}"
+    autoclean: yes
+    autoremove: yes
+  become: true

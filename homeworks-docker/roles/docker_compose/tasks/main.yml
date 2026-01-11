@@ -1,0 +1,53 @@
+---
+- name: Install docker compose plugin
+  apt:
+    name: docker-compose-plugin
+    state: present
+    update_cache: yes
+  become: true
+
+
+- name: Remove docker-compose v1 (apt)
+  apt:
+    name: docker-compose
+    state: absent
+    purge: yes
+  become: true
+
+- name: Remove docker-compose binary if exists
+  file:
+    path: /usr/local/bin/docker-compose
+    state: absent
+  become: true
+
+- name: Install docker compose plugin
+  apt:
+    name: docker-compose-plugin
+    state: present
+    update_cache: yes
+  become: true
+
+- name: Check docker-compose command
+  command: docker-compose --version
+  register: docker_compose_v1_check
+  failed_when: false
+  changed_when: false
+
+- name: Fail if docker-compose v1 exists
+  fail:
+    msg: "docker-compose (v1) must NOT be installed"
+  when: docker_compose_v1_check.rc == 0
+
+- name: Get docker compose version
+  command: docker compose version --short
+  register: docker_compose_v2_version
+  changed_when: false
+
+- name: Ensure docker compose version is >= {{ docker_compose_min_version }}
+  assert:
+    that:
+      - docker_compose_v2_version.stdout is version(docker_compose_min_version, '>=')
+    fail_msg: >
+      Installed docker compose version {{
+      docker_compose_v2_version.stdout }} is lower than required {{
+      docker_compose_min_version }}

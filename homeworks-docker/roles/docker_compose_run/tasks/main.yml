@@ -1,0 +1,24 @@
+---
+- name: Check if Docker Compose containers are running
+  shell: docker compose -p shvirtd-example-python -f /home/{{ ansible_user }}/{{ compose_project_path }}/{{ compose_file }} ps -q
+  register: compose_ps
+  ignore_errors: yes
+  changed_when: false
+
+- name: Set flag if containers are running
+  set_fact:
+    containers_running: "{{ compose_ps.stdout != '' }}"
+
+- name: Recreate containers if already running
+  shell: docker compose -p shvirtd-example-python -f /home/{{ ansible_user }}/{{ compose_project_path }}/{{ compose_file }} up -d --build
+  when: containers_running
+  args:
+    chdir: "{{ compose_project_path }}"
+  become: true
+
+- name: Create containers if none exist
+  shell: docker compose -p shvirtd-example-python -f /home/{{ ansible_user }}/{{ compose_project_path }}/{{ compose_file }} up -d
+  when: not containers_running
+  args:
+    chdir: "/home/{{ ansible_user }}/{{ compose_project_path }}"
+  become: true

@@ -1,0 +1,7 @@
+- hosts: bastion_hosts
+  become: true
+  roles:
+    - os_update
+    - os_upgrade
+    - docker
+    - docker_compose

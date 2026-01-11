@@ -1,0 +1,3 @@
+---
+compose_project_path: "shvirtd-example-python"
+compose_file: "compose.yaml"

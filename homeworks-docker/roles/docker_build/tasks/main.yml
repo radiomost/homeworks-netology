@@ -1,0 +1,6 @@
+---
+- name: Build Python Docker image via Docker Compose
+  shell: docker compose -f /home/{{ ansible_user }}/shvirtd-example-python/compose.yaml build
+  args:
+    chdir: /home/{{ ansible_user }}/shvirtd-example-python
+  become: true

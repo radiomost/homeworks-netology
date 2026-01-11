@@ -1,0 +1,16 @@
+- hosts: bastion_hosts
+  become: true
+  vars_files:
+    - group_vars/vault.yml
+  roles:
+    - clone_repo
+    - app_files
+    - docker_build
+    - role: docker_compose_run
+      vars:
+        compose_project_path: "shvirtd-example-python"
+        compose_file: "proxy.yaml"
+    - role: docker_compose_run
+      vars:
+        compose_project_path: "shvirtd-example-python"
+        compose_file: "compose.yaml"
